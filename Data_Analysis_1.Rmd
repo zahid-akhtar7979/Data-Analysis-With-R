@@ -1,0 +1,463 @@
+---
+title: 'Data Analysis Assignment #1 (50 points total)'
+author: "Akhtar, Zahid"
+output:
+  html_document: default
+---
+
+```{r setup, include = FALSE}
+# DO NOT ADD OR REVISE CODE HERE
+knitr::opts_chunk$set(echo = FALSE, eval = TRUE)
+
+```
+
+
+Submit both the .Rmd and .html files for grading. You may remove the instructions and example problem above, but do not remove the YAML metadata block or the first, "setup" code chunk.  Address the steps that appear below and answer all the questions. Be sure to address each question with code and comments as needed.  You may use either base R functions or ggplot2 for the visualizations.
+
+-----
+
+The following code chunk will:
+
+(a) load the "ggplot2", "gridExtra" and "knitr" packages, assuming each has been installed on your machine,
+(b) read-in the abalones dataset, defining a new data frame, "mydata,"
+(c) return the structure of that data frame, and
+(d) calculate new variables, VOLUME and RATIO.
+
+Do not include package installation code in this document. Packages should be installed via the Console or 'Packages' tab. You will also need to download the abalones.csv from the course site to a known location on your machine. Unless a *file.path()* is specified, R will look to directory where this .Rmd is stored when knitting.
+
+```{r analysis_setup1, message = FALSE, warning = FALSE}
+
+# a) Load the ggplot2 and gridExtra packages.
+
+library(ggplot2)
+library(gridExtra)
+library(knitr)
+
+# b) Use read.csv() to read the abalones.csv into R, assigning the data frame to "mydata."
+
+mydata <- read.csv("abalones.csv", sep = ",", stringsAsFactors = TRUE)
+
+
+# c) Use the str() function to verify the structure of "mydata." You should have 1036 observations
+# of eight variables.
+
+str(mydata)
+
+# d) Define two new variables, VOLUME and RATIO. Use the following statements to define VOLUME and
+# RATIO as variables appended to the data frame "mydata."
+
+mydata$VOLUME <- mydata$LENGTH * mydata$DIAM * mydata$HEIGHT
+mydata$RATIO <- mydata$SHUCK / mydata$VOLUME
+
+```
+
+-----
+
+### Test Items starts from here - There are 6 sections - Total 50 points
+
+***##### Section 1: (6 points) Summarizing the data.***
+
+(1)(a) (1 point) Use *summary()* to obtain and present descriptive statistics from mydata.  Use *table()* to present a frequency table using CLASS and RINGS. There should be 115 cells in the table you present.  
+
+```{r Part_1a}
+# Summary statistics for all variables
+summary(mydata)
+
+# Frequency table for CLASS vs RINGS
+table(mydata$CLASS, mydata$RINGS)
+```
+
+**Question (1 point):  Briefly discuss the variable types and distributional implications such as potential skewness and outliers.**
+
+***Answer: The dataset includes both categorical and numerical variables. The numerical features generally display right-skewed distributions with a few extreme observations, indicating the presence of outliers. The categorical variables, such as class and sex, show uneven group sizes rather than uniform representation. Overall, the data appear non-normal and somewhat variable, suggesting the need for careful interpretation in subsequent analyses.***
+
+(1)(b) (1 point) Generate a table of counts using SEX and CLASS. Add margins to this table (Hint: There should be 15 cells in this table plus the marginal totals. Apply *table()* first, then pass the table object to *addmargins()* (Kabacoff Section 7.2 pages 144-147)).  Lastly, present a barplot of these data; ignoring the marginal totals.
+
+#Generate a table of counts using SEX and CLASS
+sex_class_table <- table(mydata$SEX, mydata$CLASS)
+
+#Add margins to sex_class_table
+sex_class_table_with_margins <- addmargins(sex_class_table)
+sex_class_table_with_margins
+
+#barplot of these sex_class_table
+barplot(sex_class_table,beside = TRUE,col = c("lightblue", "lightgreen", "lightpink"),legend = TRUE,args.legend = list(x = "topright", bty = "n",inset = c(-0.10, -.20)),xlab = "Class",ylab = "Count of Abalones",
+        main = "Distribution of Abalones by Sex and Class")
+```{r Part_1b}
+
+```
+
+**Essay Question (2 points):  Discuss the sex distribution of abalones.  What stands out about the distribution of abalones by CLASS?**
+
+***Answer: The sex distribution shows that adult males and females occur in roughly similar numbers, while infants form a noticeably smaller proportion of the dataset. This pattern suggests that most abalones in the sample have reached maturity.When viewed by CLASS, certain classes—particularly the middle ones—contain higher counts of abalones, while the extreme classes include fewer individuals. This uneven distribution indicates that abalones are more concentrated in intermediate growth or age categories, and that both very young and very old classes are comparatively rare.***
+
+(1)(c) (1 point) Select a simple random sample of 200 observations from "mydata" and identify this sample as "work." Use *set.seed(123)* prior to drawing this sample. Do not change the number 123. Note that *sample()* "takes a sample of the specified size from the elements of x." We cannot sample directly from "mydata." Instead, we need to sample from the integers, 1 to 1036, representing the rows of "mydata." Then, select those rows from the data frame (Kabacoff Section 4.10.5 page 87). 
+
+Using "work", construct a scatterplot matrix of variables 2-6 with *plot(work[, 2:6])* (these are the continuous variables excluding VOLUME and RATIO). The sample "work" will not be used in the remainder of the assignment. 
+
+```{r Part_1c}
+# Set random seed 
+set.seed(123)
+
+# Randomly sample 200 row numbers from 1 to 1036
+sample_rows <- sample(1:1036, 200)
+
+# Select those rows from mydata and store in 'work'
+work <- mydata[sample_rows, ]
+
+# Plot scatterplot matrix for columns 2 to 6
+plot(work[, 2:6])
+
+```
+
+-----
+
+***##### Section 2: (5 points) Summarizing the data using graphics.***
+
+(2)(a) (1 point) Use "mydata" to plot WHOLE versus VOLUME. Color code data points by CLASS.
+
+```{r Part_2a}
+
+# Scatterplot: WHOLE vs VOLUME, colored by CLASS
+ggplot(mydata, aes(x = VOLUME, y = WHOLE, color = CLASS)) + geom_point() + 
+  labs(title = "WHOLE vs VOLUME Colored by CLASS",x = "Volume",y = "Whole Weight") + 
+  theme_minimal()
+```
+
+
+(2)(b) (2 points) Use "mydata" to plot SHUCK versus WHOLE with WHOLE on the horizontal axis. Color code data points by CLASS. As an aid to interpretation, determine the maximum value of the ratio of SHUCK to WHOLE.  Add to the chart a straight line with zero intercept using this maximum value as the slope of the line. If you are using the 'base R' *plot()* function, you may use *abline()* to add this line to the plot. Use *help(abline)* in R to determine the coding for the slope and intercept arguments in the functions. If you are using ggplot2 for visualizations, *geom_abline()* should be used.
+
+```{r Part_2b}
+# The maximum ratio (slope)
+max_ratio <- max(mydata$SHUCK / mydata$WHOLE, na.rm = TRUE)
+
+# SHUCK vs WHOLE, color-coded by CLASS
+ggplot(mydata, aes(x = WHOLE, y = SHUCK, color = CLASS)) +
+  geom_point() +
+  geom_abline(intercept = 0, slope = max_ratio, linetype = "dashed", color = "black") +
+  labs(title = "SHUCK vs WHOLE (colored by CLASS)",
+       x = "Whole Weight",
+       y = "Shuck Weight",
+       subtitle = paste("Reference line: slope =", round(max_ratio, 3))) +
+  theme_minimal()
+
+```
+
+**Essay Question (2 points):  How does the variability in this plot differ from the plot in (a)?  Compare the two displays.  Keep in mind that SHUCK is a part of WHOLE.  Consider the location of the different age classes.**
+
+***Answer:Compared to the WHOLE–VOLUME plot, the SHUCK–WHOLE display shows much less variability and a tighter linear pattern. This is expected because SHUCK is a component of WHOLE, making their relationship more directly proportional.In the WHOLE–VOLUME plot, the spread of points was wider, especially for larger volumes, reflecting differences in how size translates to overall weight. By contrast, the SHUCK–WHOLE plot has most points clustering close to the reference line, with smaller residual variation across classes.The CLASS (age group) patterns remain consistent in both plots older or larger classes tend to occupy the upper right region yet their separation is clearer in the SHUCK–WHOLE plot, highlighting stronger internal consistency within classes.***
+
+-----
+
+***### Section 3: (8 points) Getting insights about the data using graphs.***
+
+(3)(a) (2 points) Use "mydata" to create a multi-figured plot with histograms, boxplots and Q-Q plots of RATIO differentiated by sex. This can be done using *par(mfrow = c(3,3))* and base R or *grid.arrange()* and ggplot2. The first row would show the histograms, the second row the boxplots and the third row the Q-Q plots. Be sure these displays are legible.  
+
+```{r Part_3a}
+plots <- list()
+for (s in unique(mydata$SEX)) {
+  
+  data_subset <- subset(mydata, SEX == s)
+  
+  # Shared theme for consistent styling
+  base_theme <- theme_minimal(base_size = 11) +
+    theme(
+      plot.title = element_text(hjust = 0.5, face = "bold"),
+      axis.title.x = element_blank(),
+      axis.title.y = element_blank(),
+      panel.grid.minor = element_blank()
+    )
+  
+  # Histogram
+  p1 <- ggplot(data_subset, aes(x = RATIO)) +
+    geom_histogram(fill = "#74b9ff", color = "white", bins = 20) +
+    ggtitle(paste("Histogram -", s)) +
+    base_theme
+  
+  # Boxplot
+  p2 <- ggplot(data_subset, aes(y = RATIO)) +
+    geom_boxplot(fill = "#55efc4", color = "#00b894", width = 0.3) +
+    ggtitle(paste("Boxplot -", s)) +
+    base_theme
+  
+  # Q-Q Plot
+  p3 <- ggplot(data_subset, aes(sample = RATIO)) +
+    stat_qq(color = "#2d3436", alpha = 0.6) +
+    stat_qq_line(color = "#d63031", linewidth = 1) +
+    ggtitle(paste("Q-Q Plot -", s)) +
+    base_theme
+  
+  # Append plots to list
+  plots <- append(plots, list(p1, p2, p3))
+}
+
+# Arrange plots in 3 rows × 3 columns
+do.call(grid.arrange, c(plots, ncol = 3))
+```
+
+**Essay Question (2 points): Compare the displays.  How do the distributions compare to normality? Take into account the criteria discussed in the sync sessions to evaluate non-normality.**
+
+***Answer: The three displays consistently show that RATIO is not normally distributed for any sex category.The histograms are right-skewed, with most values clustered near the lower end and a few unusually high ratios stretching the tail. The boxplots confirm this, showing extended upper whiskers and several outliers. In the Q–Q plots, data points deviate noticeably from the diagonal line—especially in the tails—indicating departures from normality.Overall, the distributions for males, females, and infants share similar skewness patterns, differing mainly in scale rather than shape, suggesting a consistent right-skewed, non-normal distribution across all groups.***
+
+(3)(b) (2 points) The boxplots in (3)(a) indicate that there are outlying RATIOs for each sex. *boxplot.stats()* can be used to identify outlying values of a vector. Present the abalones with these outlying RATIO values along with their associated variables in "mydata". Display the observations by passing a data frame to the kable() function. Basically, we want to output those rows of "mydata" with an outlying RATIO, but we want to determine outliers looking separately at infants, females and males.
+
+```{r Part_3b}
+
+# function to find outlier rows for each sex
+get_outliers <- function(sex_label) {
+  subset_data <- subset(mydata, SEX == sex_label)
+  outlier_values <- boxplot.stats(subset_data$RATIO)$out
+  subset_data[subset_data$RATIO %in% outlier_values, ]
+}
+
+# function allpied to to each sex
+outliers_F <- get_outliers("F")
+outliers_M <- get_outliers("M")
+outliers_I <- get_outliers("I")
+
+# Combine all outlier rows
+outliers_all <- rbind(outliers_F, outliers_M, outliers_I)
+
+# Display as formatted table
+kable(outliers_all, caption = "Abalones with Outlying RATIO Values by Sex")
+
+```
+
+**Essay Question (2 points):  What are your observations regarding the results in (3)(b)?**
+
+***Answer: The outlier analysis reveals that each sex group—males, females, and infants—contains a few abalones with unusually high RATIO values. These cases represent specimens whose shuck weight is disproportionately large relative to their overall body volume.The occurrence of such extreme ratios may reflect biological variation (for example, unusually dense muscle tissue) or measurement inconsistencies during data collection. The pattern appears similar across all sexes, though adult abalones tend to show slightly more high-end outliers. Overall, these findings suggest that while most abalones follow a consistent relationship between shuck weight and body size, a small number deviate markedly from this trend.***
+
+-----
+
+***### Section 4: (8 points) Getting insights about possible predictors.***
+
+(4)(a) (3 points) With "mydata," display side-by-side boxplots for VOLUME and WHOLE, each differentiated by CLASS There should be five boxes for VOLUME and five for WHOLE. Also, display side-by-side scatterplots:  VOLUME and WHOLE versus RINGS. Present these four figures in one graphic:  the boxplots in one row and the scatterplots in a second row. Base R or ggplot2 may be used.
+
+
+```{r Part_4a}
+library(grid)
+# Define a consistent, minimal theme for all visualizations.
+# It ensures uniform typography, aligned titles, and a clean background.
+base_theme <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    legend.position = "right",
+    panel.grid.minor = element_blank()
+  )
+
+# Define a color-blind-friendly palette.
+# These colors are soft yet distinct, providing clear class differentiation
+# while maintaining accessibility and visual balance.
+class_colors <- c("#74b9ff", "#55efc4", "#ffeaa7", "#fab1a0", "#fd79a8")
+
+# Boxplot: VOLUME by CLASS
+# Displays variation in abalone volume across five classes.
+# Outliers are highlighted in red for quick visual identification.
+p1 <- ggplot(mydata, aes(x = CLASS, y = VOLUME, fill = CLASS)) +
+  geom_boxplot(outlier.color = "red", outlier.shape = 16, alpha = 0.8) +
+  scale_fill_manual(values = class_colors) +
+  labs(title = "VOLUME by CLASS", x = "CLASS", y = "VOLUME") +
+  base_theme +
+  theme(legend.position = "none")
+
+
+# Boxplot: WHOLE by CLASS
+# Compares overall weight (WHOLE) among classes.
+# Similar structure to the first boxplot for visual consistency.
+p2 <- ggplot(mydata, aes(x = CLASS, y = WHOLE, fill = CLASS)) +
+  geom_boxplot(outlier.color = "red", outlier.shape = 16, alpha = 0.8) +
+  scale_fill_manual(values = class_colors) +
+  labs(title = "WHOLE by CLASS", x = "CLASS", y = "WHOLE") +
+  base_theme +
+  theme(legend.position = "none")
+
+# Scatterplot: VOLUME vs RINGS
+# Illustrates how abalone volume changes with age (represented by RINGS).
+# Color coding by CLASS reveals group-wise growth patterns.
+p3 <- ggplot(mydata, aes(x = RINGS, y = VOLUME, color = CLASS)) +
+  geom_point(size = 2, alpha = 0.7) +
+  scale_color_manual(values = class_colors) +
+  labs(title = "VOLUME vs RINGS", x = "RINGS (Age Indicator)", y = "VOLUME") +
+  base_theme
+
+# Scatterplot: WHOLE vs RINGS
+# Shows how total weight (WHOLE) increases with age.
+# Both this and the previous scatterplot help assess which variable
+# (VOLUME or WHOLE) better predicts age-related growth.
+p4 <- ggplot(mydata, aes(x = RINGS, y = WHOLE, color = CLASS)) +
+  geom_point(size = 2, alpha = 0.7) +
+  scale_color_manual(values = class_colors) +
+  labs(title = "WHOLE vs RINGS", x = "RINGS (Age Indicator)", y = "WHOLE") +
+  base_theme
+
+# Combine all four plots in a 2×2 layout.
+# The top row shows boxplots by CLASS, and the bottom row shows scatterplots by RINGS.
+# The unified title enhances readability and narrative flow.
+grid.arrange(p1, p2, p3, p4, ncol = 2,
+             top = textGrob("VOLUME & WHOLE Analysis by CLASS and RINGS",
+                            gp = gpar(fontsize = 14, fontface = "bold")))
+```
+
+**Essay Question (5 points) How well do you think these variables would perform as predictors of age?  Explain.**
+
+***Answer: Both VOLUME and WHOLE appear to be strong potential predictors of age, as indicated by their clear positive relationships with RINGS. The scatterplots show an upward trend—older abalones (those with more rings) generally have higher total weights and larger body volumes. This suggests that as abalones grow older, their shells and overall mass increase steadily.The boxplots reinforce this pattern, with median values of VOLUME and WHOLE rising across successive CLASS levels. The increasing spread in higher classes also reflects natural biological variation that accompanies aging. However, while the relationship is positive, it is not perfectly linear; there is still noticeable variability among individuals of the same age, likely due to environmental, genetic, or nutritional factors.Among the two variables, WHOLE might perform slightly better as an age predictor because it directly reflects the organism’s total body mass, which tends to accumulate more consistently with time. VOLUME is also a useful indicator, but since it depends on three size measurements (length, diameter, height), it may introduce more measurement error.In summary, both VOLUME and WHOLE can serve as reasonable predictors of age, particularly for distinguishing younger from older abalones, though neither variable alone would perfectly predict age due to biological variability and measurement noise.***
+
+-----
+
+***### Section 5: (12 points) Getting insights regarding different groups in the data.***
+
+(5)(a) (2 points) Use *aggregate()* with "mydata" to compute the mean values of VOLUME, SHUCK and RATIO for each combination of SEX and CLASS. Then, using *matrix()*, create matrices of the mean values. Using the "dimnames" argument within *matrix()* or the *rownames()* and *colnames()* functions on the matrices, label the rows by SEX and columns by CLASS. Present the three matrices (Kabacoff Section 5.6.2, p. 110-111). The *kable()* function is useful for this purpose.  You do not need to be concerned with the number of digits presented.
+
+```{r Part_5a}
+# Compute mean VOLUME, SHUCK, and RATIO for each SEX × CLASS
+# aggregate() applies the mean function to grouped data
+mean_data <- aggregate(cbind(VOLUME, SHUCK, RATIO) ~ SEX + CLASS,
+                       data = mydata, FUN = mean)
+
+# Create separate matrices for each variable
+# Using 'tapply' to extract means into SEX × CLASS format
+vol_matrix   <- tapply(mydata$VOLUME, list(mydata$SEX, mydata$CLASS), mean)
+shuck_matrix <- tapply(mydata$SHUCK,  list(mydata$SEX, mydata$CLASS), mean)
+ratio_matrix <- tapply(mydata$RATIO,  list(mydata$SEX, mydata$CLASS), mean)
+
+# Display matrices using kable() for formatted tables
+kable(vol_matrix, caption = "Mean VOLUME by SEX and CLASS")
+kable(shuck_matrix, caption = "Mean SHUCK by SEX and CLASS")
+kable(ratio_matrix, caption = "Mean RATIO by SEX and CLASS")
+
+```
+
+(5)(b) (3 points) Present three graphs. Each graph should include three lines, one for each sex. The first should show mean RATIO versus CLASS; the second, mean VOLUME versus CLASS; the third, mean SHUCK versus CLASS. This may be done with the 'base R' *interaction.plot()* function or with ggplot2 using *grid.arrange()*.
+
+```{r Part_5b, fig.width = 9}
+# Compute mean values of RATIO, VOLUME, and SHUCK for each SEX–CLASS combination.
+mean_data <- aggregate(cbind(RATIO, VOLUME, SHUCK) ~ SEX + CLASS,
+                       data = mydata, FUN = mean, na.action = na.omit)
+
+# Rename columns for clarity.
+names(mean_data)[names(mean_data) == "RATIO"]  <- "mean_RATIO"
+names(mean_data)[names(mean_data) == "VOLUME"] <- "mean_VOLUME"
+names(mean_data)[names(mean_data) == "SHUCK"]  <- "mean_SHUCK"
+
+# Define a minimal, consistent theme for all plots.
+base_theme <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title       = element_text(hjust = 0.5, face = "bold"),
+    legend.title     = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position  = "right"
+  )
+
+# Define a color-blind–friendly palette for SEX categories.
+sex_colors <- c("F" = "#ff7675", "M" = "#74b9ff", "I" = "#55efc4")
+
+# Plot: Mean RATIO vs CLASS.
+p1 <- ggplot(mean_data, aes(x = CLASS, y = mean_RATIO, group = SEX, color = SEX)) +
+  geom_line(size = 1.1) +
+  geom_point(size = 3) +
+  scale_color_manual(values = sex_colors) +
+  labs(title = "Mean RATIO vs CLASS", x = "CLASS", y = "Mean RATIO") +
+  base_theme
+
+# Plot: Mean VOLUME vs CLASS.
+p2 <- ggplot(mean_data, aes(x = CLASS, y = mean_VOLUME, group = SEX, color = SEX)) +
+  geom_line(size = 1.1) +
+  geom_point(size = 3) +
+  scale_color_manual(values = sex_colors) +
+  labs(title = "Mean VOLUME vs CLASS", x = "CLASS", y = "Mean VOLUME") +
+  base_theme
+
+# Plot: Mean SHUCK vs CLASS.
+p3 <- ggplot(mean_data, aes(x = CLASS, y = mean_SHUCK, group = SEX, color = SEX)) +
+  geom_line(size = 1.1) +
+  geom_point(size = 3) +
+  scale_color_manual(values = sex_colors) +
+  labs(title = "Mean SHUCK vs CLASS", x = "CLASS", y = "Mean SHUCK") +
+  base_theme
+
+# Combine the three plots vertically with a shared title.
+grid.arrange(p1, p2, p3, ncol = 1,
+             top = textGrob("Mean Trends of RATIO, VOLUME, and SHUCK by CLASS and SEX",
+                            gp = gpar(fontsize = 14, fontface = "bold")))
+```
+
+**Essay Question (2 points):  What questions do these plots raise?  Consider aging and sex differences.**
+
+***Answer: The line plots suggest that both VOLUME and SHUCK increase consistently with CLASS, supporting the idea that abalones grow larger and heavier as they age. However, the slopes of these lines differ by sex, indicating that growth patterns may vary between males, females, and infants.These trends raise important questions about biological and environmental influences on abalone development. For instance, do females accumulate weight at a different rate than males as they mature? Is the observed variation in RATIO across sexes a result of physiological differences, reproductive roles, or sample imbalance? Further analysis would be needed to determine whether the sex-based differences are statistically significant or simply due to natural variability within the dataset.***
+
+5(c) (3 points) Present four boxplots using *par(mfrow = c(2, 2)* or *grid.arrange()*. The first line should show VOLUME by RINGS for the infants and, separately, for the adult; factor levels "M" and "F," combined. The second line should show WHOLE by RINGS for the infants and, separately, for the adults. Since the data are sparse beyond 15 rings, limit the displays to less than 16 rings. One way to accomplish this is to generate a new data set using subset() to select RINGS < 16.  Use ylim = c(0, 1100) for VOLUME and ylim = c(0, 400) for WHOLE.  If you wish to reorder the displays for presentation purposes or use ggplot2 go ahead.
+
+```{r Part_5c}
+# Keep only records with fewer than 16 rings.
+mydata_subset <- subset(mydata, RINGS < 16)
+
+# Separate infants (SEX = "I") and adults (SEX = "M" or "F").
+infants <- subset(mydata_subset, SEX == "I")
+adults  <- subset(mydata_subset, SEX %in% c("M", "F"))
+
+# Define a consistent theme and color.
+base_theme <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title       = element_text(hjust = 0.5, face = "bold"),
+    panel.grid.minor = element_blank()
+  )
+fill_color <- "#74b9ff"
+
+# VOLUME by RINGS – Infants.
+p1 <- ggplot(infants, aes(x = factor(RINGS), y = VOLUME)) +
+  geom_boxplot(fill = fill_color, color = "black", outlier.color = "red", alpha = 0.8) +
+  labs(title = "VOLUME by RINGS (Infants)", x = "RINGS", y = "VOLUME") +
+  ylim(c(0, 1100)) +
+  base_theme
+
+# VOLUME by RINGS – Adults (M + F).
+p2 <- ggplot(adults, aes(x = factor(RINGS), y = VOLUME)) +
+  geom_boxplot(fill = fill_color, color = "black", outlier.color = "red", alpha = 0.8) +
+  labs(title = "VOLUME by RINGS (Adults)", x = "RINGS", y = "VOLUME") +
+  ylim(c(0, 1100)) +
+  base_theme
+
+# WHOLE by RINGS – Infants.
+p3 <- ggplot(infants, aes(x = factor(RINGS), y = WHOLE)) +
+  geom_boxplot(fill = fill_color, color = "black", outlier.color = "red", alpha = 0.8) +
+  labs(title = "WHOLE by RINGS (Infants)", x = "RINGS", y = "WHOLE") +
+  ylim(c(0, 400)) +
+  base_theme
+
+# WHOLE by RINGS – Adults (M + F).
+p4 <- ggplot(adults, aes(x = factor(RINGS), y = WHOLE)) +
+  geom_boxplot(fill = fill_color, color = "black", outlier.color = "red", alpha = 0.8) +
+  labs(title = "WHOLE by RINGS (Adults)", x = "RINGS", y = "WHOLE") +
+  ylim(c(0, 400)) +
+  base_theme
+
+# Display four plots in a 2×2 grid with a common title.
+grid.arrange(p1, p2, p3, p4, ncol = 2,
+             top = textGrob("VOLUME and WHOLE by RINGS: Infants vs Adults",
+                            gp = gpar(fontsize = 14, fontface = "bold")))
+
+```
+
+**Essay Question (2 points):  What do these displays suggest about abalone growth?  Also, compare the infant and adult displays.  What differences stand out?**
+
+***Answer: The boxplots clearly indicate that both VOLUME and WHOLE increase steadily with RINGS, suggesting a consistent pattern of physical growth as abalones age. Among infants, the variation in both variables is relatively small, implying uniform early growth during the initial stages of development.In contrast, adults (males and females combined) exhibit greater median values and a wider spread in both VOLUME and WHOLE, showing increased diversity in size and weight with age. This widening range likely reflects natural biological differences that accumulate over time, such as environmental factors and individual growth rates. Overall, the displays suggest that abalone growth is continuous but becomes more variable and pronounced in adulthood.***
+
+-----
+
+***### Section 6: (11 points) Conclusions from the Exploratory Data Analysis (EDA).***
+
+
+**Conclusions**
+
+
+**Essay Question 1) (5 points)	Based solely on these data, what are plausible statistical reasons that explain the failure of the original study? Consider to what extent physical measurements may be used for age prediction.**
+
+***Answer: Based on the exploratory data analysis, several statistical factors may explain the failure of the original study to accurately predict abalone age using physical measurements. While variables such as VOLUME, WHOLE, and SHUCK show positive associations with RINGS, the relationships are not strong or consistent enough to yield precise age predictions. The observed scatter and wide spread of values at similar ring counts suggest that abalones of the same age can vary considerably in size and weight.This variability introduces significant statistical noise, weakening regression-based predictions. In addition, many of the physical measurements are highly correlated with each other — for example, LENGTH, DIAMETER, and HEIGHT — creating multicollinearity that inflates model variance and complicates coefficient interpretation. The residual variability also increases with age (heteroscedasticity), further limiting predictive accuracy.In summary, the study likely failed because physical size measures alone do not capture the full biological and environmental complexity influencing abalone growth. While they provide general trends, they lack the precision required for accurate age estimation without incorporating additional biological markers or nonlinear modeling approaches.***
+
+**Essay Question 2) (3 points) Do not refer to the abalone data or study.  If you were presented with an overall histogram and summary statistics from a sample of some population or phenomenon and no other information, what questions might you ask before accepting them as representative of the sampled population or phenomenon?**
+
+***Answer: Before accepting a histogram and summary statistics as representative of a population, I would first ask how the sample was collected — specifically whether it was obtained through random, unbiased sampling. Without this assurance, sampling bias could distort the results.I would also ask about the sample size and whether it is large enough to capture the population’s variability. Small or uneven samples may exaggerate or mask certain features of the distribution. Additionally, I would question whether any outliers or measurement errors were removed or handled appropriately, as these can heavily influence summary statistics such as the mean and standard deviation.Finally, I would want to know whether the population’s structure or subgroups were accounted for. A single histogram might conceal important differences within demographic or categorical segments. In short, understanding sampling design, data quality, and population heterogeneity is essential before concluding that a sample is truly representative.***
+
+**Essay Question 3)  (3 points)	Do not refer to the abalone data or study.  What do you see as difficulties analyzing data derived from observational studies? Can causality be determined?  What might be learned from such studies?**
+
+***Answer: Analyzing data from observational studies presents several challenges because the researcher does not control the conditions under which data are generated. The absence of random assignment means that confounding variables may influence both the predictors and the outcomes, making it difficult to isolate true causal effects. Additionally, issues such as selection bias, measurement error, and missing data can further weaken the validity of statistical inferences.Because of these limitations, causality generally cannot be established from observational data alone; instead, such studies reveal associations or correlations that must be interpreted cautiously. However, observational studies remain highly valuable for identifying patterns, trends, and hypotheses that can later be tested through controlled experiments. They are particularly useful when experimentation is impractical, unethical, or too costly. In this way, observational research contributes important insights while recognizing its inherent limits in proving causation.***
